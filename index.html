@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KINETIC TYPOGRAPHY * ENGINE</title>
+    
+    <!-- Curated Typefaces -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,900;1,900&family=Fraunces:ital,opsz,wght@0,9..144,900;1,9..144,900&family=BioRhyme:wght@800&family=Syne:wght@800&family=IBM+Plex+Sans:wght@700&family=IBM+Plex+Mono:wght@700&family=Proza+Libre:wght@700&family=Silkscreen:wght@400;700&family=Pacifico&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --neon-green: #39FF14;
+            --bg-light: #f5f5f7;
+            --text-main: #000000;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100vh;
+            overflow: hidden;
+            background-color: var(--bg-light);
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            color: var(--text-main);
+            text-transform: uppercase;
+            font-size: 11px; 
+        }
+
+        #canvas-container {
+            width: 100%;
+            height: 100vh;
+            position: fixed; 
+            top: 0;
+            left: 0;
+            z-index: 1;
+            cursor: grab;
+        }
+
+        .ui-panel {
+            position: absolute;
+            top: 20px;
+            width: 230px; 
+            background: transparent;
+            border: 1px solid #000000;
+            padding: 20px;
+            z-index: 10;
+            transition: opacity 0.3s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        #ui-left { left: 20px; }
+        #ui-right { right: 20px; }
+
+        .main-title {
+            position: fixed; 
+            top: 20px;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            pointer-events: none; 
+            z-index: 50;
+            mix-blend-mode: difference;
+            color: white;
+        }
+        
+        #recording-hint {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 50;
+            mix-blend-mode: difference;
+            color: white;
+            pointer-events: none;
+        }
+
+        .control-group { margin-bottom: 20px; }
+        .settings-block {
+            border-left: 2px solid var(--text-main);
+            padding-left: 10px;
+            margin-bottom: 20px;
+        }
+
+        label { display: block; margin: 8px 0; color: var(--text-main); font-weight: bold; }
+        .section-header { color: #666; font-size: 10px; margin-bottom: 10px; border-bottom: 1px solid #ddd; padding-bottom: 3px; }
+
+        input[type="text"], select, input[type="file"] {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid #000;
+            padding: 5px;
+            text-transform: uppercase;
+            outline: none;
+        }
+
+        input[type="color"] { width: 100%; height: 20px; border: 1px solid #000; background: transparent; cursor: pointer; }
+
+        .asterisk-slider {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+            margin: 10px 0;
+        }
+        .asterisk-slider::-webkit-slider-runnable-track { width: 100%; height: 1px; background: #000; }
+        .asterisk-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 12px; width: 12px;
+            margin-top: -5.5px;
+            background: var(--neon-green);
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+            cursor: pointer;
+        }
+
+        .flex-row { display: flex; gap: 10px; align-items: center; }
+        .checkbox-container { display: flex; align-items: center; gap: 8px; cursor: pointer; margin: 10px 0; }
+    </style>
+</head>
+<body>
+
+    <div class="main-title">KINETIC TYPOGRAPHY <span>*</span></div>
+    <div id="recording-hint">PRESS [H] TO HIDE UI</div>
+
+    <div id="ui-left" class="ui-panel">
+        <div class="control-group">
+            <label>3D TOPOLOGY</label>
+            <select id="ctrl-geometry">
+                <option value="sphere">SPHERE</option>
+                <option value="torus">TORUS</option>
+                <option value="octahedron">OCTAHEDRON</option>
+                <option value="cylinder">CYLINDER</option>
+                <option value="tunnel">TUNNEL (ROOM)</option>
+                <option value="2d-screen" selected>2D SCREEN</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label>TYPOGRAPHY CONTENT</label>
+            <input type="text" id="ctrl-text" value="ALGORITHMIC DESIGN * ">
+            
+            <label>TYPEFACE</label>
+            <select id="ctrl-font">
+                <option value="Helvetica Neue, Helvetica, Arial, sans-serif">HELVETICA</option>
+                <option value="IBM Plex Sans">IBM PLEX SANS</option>
+                <option value="IBM+Plex+Mono">IBM PLEX MONO</option>
+                <option value="Proza Libre">PROZA LIBRE</option>
+                <option value="Silkscreen">SILKSCREEN (PIXEL)</option>
+                <option value="Pacifico">PACIFICO (SCRIPT)</option>
+                <option value="Syne" selected>SYNE</option>
+            </select>
+            <div class="upload-wrapper">
+                <label>UPLOAD FONT</label>
+                <input type="file" id="ctrl-font-upload" accept=".ttf,.otf,.woff">
+            </div>
+        </div>
+
+        <div class="settings-block">
+            <label class="section-header">LAYOUT & MAPPING</label>
+            <select id="ctrl-text-layout">
+                <option value="linear">LINEAR ROWS</option>
+                <option value="circular" selected>CONCENTRIC CIRCLES</option>
+                <option value="spiral">SPIRAL</option>
+            </select>
+            <label>MAPPING STYLE</label>
+            <select id="ctrl-mapping-style">
+                <option value="0">UV WRAP</option>
+                <option value="1" selected>PLANAR (FLAT)</option>
+                <option value="2">MATCAP</option>
+            </select>
+            <label>BASE RADIUS / LOOPS</label>
+            <input type="range" id="ctrl-base-radius" class="asterisk-slider" min="10" max="400" value="120">
+            <input type="range" id="ctrl-radial-loops" class="asterisk-slider" min="1" max="20" value="1">
+        </div>
+
+        <div class="settings-block">
+            <label class="section-header">STYLE & SIZE</label>
+            <select id="ctrl-text-style">
+                <option value="fill" selected>FILL ONLY</option>
+                <option value="outline">OUTLINE ONLY</option>
+                <option value="both">BOTH</option>
+            </select>
+            <label>TEXT SIZE</label>
+            <input type="range" id="ctrl-text-scale" class="asterisk-slider" min="5" max="200" value="40">
+        </div>
+
+        <div class="settings-block">
+            <label class="section-header">COLORS & FILL</label>
+            <select id="ctrl-fill-mode">
+                <option value="solid" selected>SOLID</option>
+                <option value="gradient">GRADIENT</option>
+            </select>
+            <label>FILL COLOR 1 & OPACITY</label>
+            <div class="flex-row">
+                <input type="color" id="ctrl-color1" value="#000000">
+                <input type="range" id="ctrl-opacity1" class="asterisk-slider" min="0" max="1" step="0.01" value="1">
+            </div>
+            <label>OUTLINE SETTINGS</label>
+            <div class="flex-row">
+                <input type="color" id="ctrl-outline-color1" value="#39FF14">
+                <input type="range" id="ctrl-outline-thickness" class="asterisk-slider" min="0.25" max="40" value="4">
+            </div>
+            <label>BACKGROUND & ALPHA</label>
+            <div class="flex-row">
+                <input type="color" id="ctrl-bg-color" value="#ffffff">
+                <input type="range" id="ctrl-bg-alpha" class="asterisk-slider" min="0" max="1" step="0.01" value="0">
+            </div>
+        </div>
+    </div>
+
+    <div id="ui-right" class="ui-panel">
+        <div class="control-group">
+            <label class="section-header">VISUAL ENGINE</label>
+            <select id="ctrl-render-mode">
+                <option value="text">CLASSIC</option>
+                <option value="slime" selected>SLIME MOLD</option>
+                <option value="dots">MATRIX DOTS</option>
+                <option value="squares">SQUARES</option>
+                <option value="ascii">ASCII</option>
+                <option value="algorithmic">ALGORITHMIC</option>
+            </select>
+            <label>ASCII MODE</label>
+            <select id="ctrl-ascii-mode">
+                <option value="alphabetic">A-Z</option>
+                <option value="cp437">CP437</option>
+                <option value="numerical">0-9</option>
+                <option value="binary" selected>BLOCKS</option>
+            </select>
+        </div>
+
+        <div class="settings-block">
+            <label class="section-header">DYNAMICS</label>
+            <label>FLOW X / Y / ANGLE</label>
+            <input type="range" id="ctrl-speed-x" class="asterisk-slider" min="-1" max="1" step="0.01" value="0.1">
+            <input type="range" id="ctrl-speed-y" class="asterisk-slider" min="-1" max="1" step="0.01" value="0.05">
+            <input type="range" id="ctrl-angle" class="asterisk-slider" min="0" max="360" value="0">
+            <label>WAVE DISTORTION</label>
+            <input type="range" id="ctrl-wave" class="asterisk-slider" min="0" max="100" value="0">
+        </div>
+
+        <div class="settings-block">
+            <label class="section-header">GLOBAL FILTERS</label>
+            <label>MOTION BLUR / TRAILS</label>
+            <input type="range" id="ctrl-motion-blur" class="asterisk-slider" min="0" max="40" value="0">
+            <input type="range" id="ctrl-trail" class="asterisk-slider" min="0" max="0.98" step="0.01" value="0">
+            <label>RGB SPLIT / SOLARISATION</label>
+            <input type="range" id="ctrl-chroma" class="asterisk-slider" min="0" max="0.05" step="0.001" value="0">
+            <input type="range" id="ctrl-solarisation" class="asterisk-slider" min="0" max="5" step="0.1" value="0">
+            <label>MAGNETIC PULL</label>
+            <input type="range" id="ctrl-magnet" class="asterisk-slider" min="-1" max="1" step="0.1" value="0.5">
+        </div>
+    </div>
+
+    <div id="canvas-container"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <script>
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.z = 5;
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.autoClearColor = false; 
+        container.appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+
+        const RES = 3; 
+        const BUF_SIZE = 512 * RES;
+        const TEX_SIZE = 1024 * RES; 
+
+        const textBuffer = document.createElement('canvas');
+        textBuffer.width = BUF_SIZE;
+        textBuffer.height = BUF_SIZE;
+        const tCtx = textBuffer.getContext('2d', { willReadFrequently: true });
+
+        const mainCanvas = document.createElement('canvas');
+        mainCanvas.width = TEX_SIZE;
+        mainCanvas.height = TEX_SIZE;
+        const mCtx = mainCanvas.getContext('2d');
+
+        const canvasTexture = new THREE.CanvasTexture(mainCanvas);
+        canvasTexture.minFilter = THREE.LinearFilter;
+        canvasTexture.wrapS = canvasTexture.wrapT = THREE.RepeatWrapping;
+
+        // --- 3D OBJECT SHADER ---
+        const shaderMaterial = new THREE.ShaderMaterial({
+            uniforms: {
+                u_texture: { value: canvasTexture },
+                u_mappingStyle: { value: 1.0 },
+                u_planarSpread: { value: 1.0 },
+                u_seamless: { value: true },
+                u_isLiquid: { value: true },
+                u_isGradient: { value: false },
+                u_color1: { value: new THREE.Color('#000000') },
+                u_opacity1: { value: 1.0 },
+                u_color2: { value: new THREE.Color('#000000') },
+                u_opacity2: { value: 0.0 },
+                u_outlineColor1: { value: new THREE.Color('#39FF14') },
+                u_outlineOpacity1: { value: 1.0 },
+                u_bgColor: { value: new THREE.Color('#000000') },
+                u_bgAlpha: { value: 0.0 },
+                u_displacement: { value: 0.0 },
+                u_angle: { value: 0.0 }
+            },
+            vertexShader: `
+                uniform float u_displacement, u_angle, u_mappingStyle, u_planarSpread;
+                uniform sampler2D u_texture;
+                varying vec2 vFinalUv;
+                varying float vElevation;
+                void main() {
+                    vec2 baseUv = uv;
+                    if (u_mappingStyle == 1.0) baseUv = (position.xy / (3.6 * u_planarSpread)) + 0.5;
+                    else if (u_mappingStyle == 2.0) {
+                        vec3 viewNorm = normalize(normalMatrix * normal);
+                        baseUv = viewNorm.xy * 0.5 + 0.5;
+                    }
+                    float s = sin(u_angle), c = cos(u_angle);
+                    vec2 cUv = baseUv - 0.5;
+                    vFinalUv = vec2(cUv.x * c - cUv.y * s, cUv.x * s + cUv.y * c) + 0.5;
+                    vec4 tex = texture2D(u_texture, vFinalUv);
+                    float disp = max(tex.r, tex.g);
+                    vElevation = disp;
+                    gl_Position = projectionMatrix * modelViewMatrix * vec4(position + normal * (disp * u_displacement), 1.0);
+                }
+            `,
+            fragmentShader: `
+                uniform sampler2D u_texture;
+                uniform float u_mappingStyle, u_bgAlpha;
+                uniform bool u_seamless, u_isLiquid, u_isGradient;
+                uniform vec3 u_color1, u_color2, u_outlineColor1, u_bgColor;
+                uniform float u_opacity1, u_opacity2, u_outlineOpacity1;
+                varying vec2 vFinalUv;
+                varying float vElevation;
+                void main() {
+                    if (!u_seamless && (u_mappingStyle >= 1.0) && (vFinalUv.x < 0.0 || vFinalUv.x > 1.0 || vFinalUv.y < 0.0 || vFinalUv.y > 1.0)) {
+                        if (u_bgAlpha < 0.01) discard;
+                        gl_FragColor = vec4(u_bgColor, u_bgAlpha); return;
+                    }
+                    vec4 tex = texture2D(u_texture, vFinalUv);
+                    float maskR = u_isLiquid ? smoothstep(0.2, 0.4, tex.r) : smoothstep(0.1, 0.2, tex.r);
+                    float maskG = u_isLiquid ? smoothstep(0.2, 0.4, tex.g) : smoothstep(0.1, 0.2, tex.g);
+                    vec4 fill = vec4(u_color1, u_opacity1 * maskR);
+                    vec4 outl = vec4(u_outlineColor1, u_outlineOpacity1 * maskG);
+                    vec3 rgb = mix(fill.rgb, outl.rgb, outl.a);
+                    float alpha = outl.a + fill.a * (1.0 - outl.a);
+                    if (alpha < 0.01 && u_bgAlpha < 0.01) discard;
+                    gl_FragColor = vec4(mix(u_bgColor, rgb * (1.0 + vElevation*0.5), alpha), mix(u_bgAlpha, 1.0, alpha));
+                }
+            `,
+            transparent: true, side: THREE.DoubleSide
+        });
+
+        // --- POST PROCESSING ---
+        const rtMain = new THREE.WebGLRenderTarget(window.innerWidth, window.innerHeight);
+        const rtAccum1 = new THREE.WebGLRenderTarget(window.innerWidth, window.innerHeight);
+        const rtAccum2 = new THREE.WebGLRenderTarget(window.innerWidth, window.innerHeight);
+        let readAccum = rtAccum1, writeAccum = rtAccum2;
+
+        const ppScene = new THREE.Scene();
+        const ppCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+        const ppMaterial = new THREE.ShaderMaterial({
+            uniforms: { tDiffuse: {value:null}, tAccum: {value:null}, u_chroma:{value:0}, u_sol:{value:0}, u_mb:{value:0}, u_trail:{value:0}, u_sx:{value:0}, u_sy:{value:0} },
+            vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position, 1.0); }`,
+            fragmentShader: `
+                uniform sampler2D tDiffuse, tAccum;
+                uniform float u_chroma, u_sol, u_mb, u_trail, u_sx, u_sy;
+                varying vec2 vUv;
+                void main() {
+                    vec4 col = vec4(0.0);
+                    if(u_mb > 0.0) {
+                        vec2 dir = vec2(u_sx, -u_sy) * u_mb * 0.01;
+                        for(float i=-4.0; i<=4.0; i++) col += texture2D(tDiffuse, vUv + dir*i);
+                        col /= 9.0;
+                    } else col = texture2D(tDiffuse, vUv);
+                    if(u_chroma > 0.0) {
+                        col.r = texture2D(tDiffuse, vUv + vec2(u_chroma, 0)).r;
+                        col.b = texture2D(tDiffuse, vUv - vec2(u_chroma, 0)).b;
+                    }
+                    if(u_sol > 0.0) col.rgb = mix(col.rgb, 0.5 + 0.5 * sin(col.rgb * u_sol * 8.0 - 1.57), min(u_sol, 1.0));
+                    gl_FragColor = mix(col, texture2D(tAccum, vUv), u_trail);
+                }
+            `
+        });
+        ppScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2), ppMaterial));
+
+        const geometries = {
+            sphere: new THREE.SphereGeometry(2, 64, 64),
+            torus: new THREE.TorusGeometry(1.5, 0.5, 32, 100),
+            octahedron: new THREE.OctahedronGeometry(2, 0),
+            cylinder: new THREE.CylinderGeometry(1.5, 1.5, 4, 64),
+            tunnel: (function(){ 
+                const g = new THREE.CylinderGeometry(4,4,50,4,1,true); 
+                g.rotateX(Math.PI/2); g.rotateZ(Math.PI/4); return g; 
+            })(),
+            '2d-screen': new THREE.PlaneGeometry(100, 100)
+        };
+        geometries.octahedron.computeVertexNormals();
+
+        const state = {
+            text: "ALGORITHMIC DESIGN * ", font: "Syne", textStyle: "fill", textLayout: "circular", 
+            radialLoops: 1, baseRadius: 120, letterSpacing: 10, mappingStyle: 1, planarSpread: 1,
+            seamless: true, speedX: 0.1, speedY: 0.05, angle: 0, textScale: 40, waveAmp: 0,
+            renderMode: "slime", asciiMode: "binary", magneticForce: 0.5, magnetU: 0.5, magnetV: 0.5, isHovering: false
+        };
+
+        const ASCII_MODES = { alphabetic: "ABCDEFGHIJKLMNOPQRSTUVWXYZ", cp437: "░▒▓█▄▀▌▐", numerical: "0123456789", binary: " █" };
+
+        function updateCanvas() {
+            const sTS = state.textScale * RES, sSX = state.speedX * RES, sSY = state.speedY * RES;
+            const sWA = state.waveAmp * RES, sLS = state.letterSpacing * RES, sBR = state.baseRadius * RES;
+            state.offsetX = (state.offsetX || 0) + sSX;
+            state.offsetY = (state.offsetY || 0) + sSY;
+            state.waveTime = (state.waveTime || 0) + 0.05;
+
+            tCtx.clearRect(0,0, BUF_SIZE, BUF_SIZE);
+            tCtx.font = `bold ${sTS}px ${state.font}, sans-serif`;
+            tCtx.textAlign = 'center'; tCtx.textBaseline = 'middle';
+            tCtx.globalCompositeOperation = 'lighten';
+
+            const cx = BUF_SIZE/2, cy = BUF_SIZE/2;
+            if(state.textLayout === 'circular' || state.textLayout === 'spiral') {
+                let curR = sBR;
+                for(let i=0; i<state.radialLoops; i++) {
+                    let dir = i%2?1:-1, aOff = (state.offsetX/200)*dir;
+                    let curA = 0, charIdx = 0;
+                    while(curA < Math.PI*2) {
+                        let char = state.text[charIdx % state.text.length];
+                        let cW = tCtx.measureText(char).width + sLS;
+                        let cA = cW / curR;
+                        let rW = Math.sin(curA*5 + state.waveTime)*sWA;
+                        let x = cx + Math.cos(aOff+curA)* (curR+rW), y = cy + Math.sin(aOff+curA)*(curR+rW);
+                        tCtx.save(); tCtx.translate(x,y); tCtx.rotate(aOff+curA+Math.PI/2);
+                        if(state.textStyle !== 'outline') { tCtx.fillStyle='#f00'; tCtx.fillText(char,0,0); }
+                        if(state.textStyle !== 'fill') { tCtx.strokeStyle='#0f0'; tCtx.lineWidth=2*RES; tCtx.strokeText(char,0,0); }
+                        tCtx.restore(); curA += cA; charIdx++; if(charIdx > 1000) break;
+                    }
+                    curR += sTS*1.2;
+                }
+            } else {
+                tCtx.textAlign = 'left';
+                let tw = tCtx.measureText(state.text).width || 100;
+                for(let y=-sTS; y<BUF_SIZE+sTS; y+=sTS*1.2) {
+                    let x = -((state.offsetX + Math.sin(y*0.01+state.waveTime)*sWA) % tw);
+                    while(x < BUF_SIZE) {
+                        if(state.textStyle !== 'outline') { tCtx.fillStyle='#f00'; tCtx.fillText(state.text, x, y); }
+                        if(state.textStyle !== 'fill') { tCtx.strokeStyle='#0f0'; tCtx.lineWidth=2*RES; tCtx.strokeText(state.text, x, y); }
+                        x += tw;
+                    }
+                }
+            }
+
+            mCtx.fillStyle = '#000'; mCtx.fillRect(0,0,TEX_SIZE, TEX_SIZE);
+            if(state.renderMode === 'text' || state.renderMode === 'slime') {
+                mCtx.drawImage(textBuffer, 0,0, TEX_SIZE, TEX_SIZE);
+            } else {
+                const data = tCtx.getImageData(0,0,BUF_SIZE,BUF_SIZE).data;
+                const step = state.gridSize * RES * 0.5, ratio = TEX_SIZE/BUF_SIZE;
+                const charSet = ASCII_MODES[state.asciiMode];
+                for(let y=0; y<BUF_SIZE; y+=step) {
+                    for(let x=0; x<BUF_SIZE; x+=step) {
+                        const i = (Math.floor(y)*BUF_SIZE + Math.floor(x))*4;
+                        if(data[i]>10 || data[i+1]>10) {
+                            const b = Math.max(data[i], data[i+1])/255;
+                            const size = (step*ratio)*state.shapeScale*b;
+                            mCtx.fillStyle = data[i]>data[i+1] ? '#f00' : '#0f0';
+                            if(state.renderMode === 'dots') {
+                                mCtx.beginPath(); mCtx.arc(x*ratio, y*ratio, size/2, 0, Math.PI*2); mCtx.fill();
+                            } else if(state.renderMode === 'squares') {
+                                mCtx.fillRect(x*ratio-size/2, y*ratio-size/2, size, size);
+                            } else if(state.renderMode === 'ascii' || state.renderMode === 'algorithmic') {
+                                let txt = state.renderMode === 'ascii' ? charSet[Math.floor(b*(charSet.length-1))] : Math.floor(Math.random()*9).toString();
+                                mCtx.font = `${size*1.5}px monospace`; mCtx.fillText(txt, x*ratio, y*ratio);
+                            }
+                        }
+                    }
+                }
+            }
+            canvasTexture.needsUpdate = true;
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            updateCanvas();
+            controls.update();
+            renderer.setRenderTarget(rtMain); renderer.clear(); renderer.render(scene, camera);
+            ppMaterial.uniforms.tDiffuse.value = rtMain.texture;
+            ppMaterial.uniforms.tAccum.value = readAccum.texture;
+            ppMaterial.uniforms.u_sx.value = state.speedX; ppMaterial.uniforms.u_sy.value = state.speedY;
+            renderer.setRenderTarget(writeAccum); renderer.render(ppScene, ppCamera);
+            renderer.setRenderTarget(null); renderer.render(ppScene, ppCamera);
+            let tmp = readAccum; readAccum = writeAccum; writeAccum = tmp;
+        }
+
+        // --- LISTENERS ---
+        const ids = ['geometry','text','font','text-layout','mapping-style','base-radius','radial-loops','letter-spacing','planar-spread','text-style','text-scale','fill-mode','color1','opacity1','outline-color1','outline-thickness','bg-color','bg-alpha','render-mode','ascii-mode','speed-x','speed-y','angle','wave','motion-blur','trail','chroma','solarisation','magnet','seamless'];
+        ids.forEach(id => {
+            const el = document.getElementById('ctrl-'+id);
+            if(!el) return;
+            el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', (e) => {
+                const val = el.type === 'checkbox' ? e.target.checked : e.target.value;
+                const key = id.replace(/-([a-z])/g, g => g[1].toUpperCase());
+                state[key] = val;
+                if(id==='geometry') {
+                    currentMesh.geometry = geometries[val];
+                    if(val==='tunnel') { camera.position.set(0,0,24); controls.target.set(0,0,-25); }
+                    else { camera.position.set(0,0,5); controls.target.set(0,0,0); }
+                }
+                if(shaderMaterial.uniforms['u_'+key]) {
+                    if(val.toString().startsWith('#')) shaderMaterial.uniforms['u_'+key].value.set(val);
+                    else shaderMaterial.uniforms['u_'+key].value = parseFloat(val);
+                }
+                if(ppMaterial.uniforms['u_'+key]) ppMaterial.uniforms['u_'+key].value = parseFloat(val);
+                if(id==='mapping-style') shaderMaterial.uniforms.u_mappingStyle.value = parseFloat(val);
+            });
+        });
+
+        window.addEventListener('keydown', e => { if(e.key.toLowerCase()==='h') document.querySelectorAll('.ui-panel, .main-title, #recording-hint').forEach(el => el.style.opacity = el.style.opacity==='0'?'1':'0'); });
+        window.addEventListener('resize', () => { camera.aspect = window.innerWidth/window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+        
+        document.fonts.ready.then(animate);
+
+    </script>
+</body>
+</html>
