@@ -25,7 +25,13 @@
             font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
             color: var(--text-main);
             text-transform: uppercase;
-            font-size: 11px; 
+        }
+
+        * {
+            font-size: 11px;
+            font-weight: normal !important;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            box-sizing: border-box;
         }
 
         #canvas-container {
@@ -36,20 +42,26 @@
             left: 0;
             z-index: 1;
             cursor: grab;
+            touch-action: none; 
+            overscroll-behavior: none;
         }
+        
+        #canvas-container:active { cursor: grabbing; }
 
         .ui-panel {
             position: absolute;
             top: 20px;
-            width: 230px; 
+            width: 250px; 
             background: transparent;
-            border: 1px solid #000000;
-            padding: 20px;
+            padding: 0 20px 20px 20px;
             z-index: 10;
             transition: opacity 0.3s ease;
             max-height: 90vh;
             overflow-y: auto;
+            pointer-events: auto;
         }
+
+        .ui-panel::-webkit-scrollbar { width: 0px; }
 
         #ui-left { left: 20px; }
         #ui-right { right: 20px; }
@@ -78,46 +90,93 @@
             pointer-events: none;
         }
 
-        .control-group { margin-bottom: 20px; }
-        .settings-block {
-            border-left: 2px solid var(--text-main);
-            padding-left: 10px;
-            margin-bottom: 20px;
+        .control-group { margin-bottom: 30px; }
+        .dynamic-group { display: none; margin-top: 15px; border-left: 1px dashed #999; padding-left: 10px; } /* Für das Ausklappen */
+
+        .section-header { 
+            color: #666; 
+            margin-top: 40px; 
+            margin-bottom: 20px; 
+            display: block;
         }
 
-        label { display: block; margin: 8px 0; color: var(--text-main); font-weight: bold; }
-        .section-header { color: #666; font-size: 10px; margin-bottom: 10px; border-bottom: 1px solid #ddd; padding-bottom: 3px; }
+        label { display: block; margin: 12px 0 6px 0; color: var(--text-main); }
 
         input[type="text"], select, input[type="file"] {
             width: 100%;
             background: transparent;
-            border: none;
-            border-bottom: 1px solid #000;
-            padding: 5px;
+            border: 1px solid #000;
+            border-radius: 0;
+            padding: 8px;
             text-transform: uppercase;
             outline: none;
+            appearance: none;
+            -webkit-appearance: none;
         }
 
-        input[type="color"] { width: 100%; height: 20px; border: 1px solid #000; background: transparent; cursor: pointer; }
+        select {
+            background-image: url('data:image/svg+xml;utf8,<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>');
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            cursor: pointer;
+        }
 
         .asterisk-slider {
             -webkit-appearance: none;
             width: 100%;
             background: transparent;
-            margin: 10px 0;
+            margin: 10px 0 15px 0;
         }
         .asterisk-slider::-webkit-slider-runnable-track { width: 100%; height: 1px; background: #000; }
         .asterisk-slider::-webkit-slider-thumb {
             -webkit-appearance: none;
-            height: 12px; width: 12px;
-            margin-top: -5.5px;
-            background: var(--neon-green);
-            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+            height: 16px; width: 16px;
+            margin-top: -7.5px;
+            background-color: transparent;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%2339FF14' stroke-width='2.5' stroke-linecap='round'%3E%3Cline x1='12' y1='2' x2='12' y2='22'/%3E%3Cline x1='3.34' y1='7' x2='20.66' y2='17'/%3E%3Cline x1='3.34' y1='17' x2='20.66' y2='7'/%3E%3C/svg%3E");
+            background-size: cover;
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+        .asterisk-slider::-webkit-slider-thumb:hover { transform: scale(1.3) rotate(15deg); }
+
+        .checkbox-container { display: flex; align-items: center; gap: 12px; cursor: pointer; margin: 15px 0; }
+        .checkbox-container input[type="checkbox"] { display: none; }
+        .asterisk-box { font-size: 28px; line-height: 14px; height: 14px; display: inline-block; text-align: center; color: #ccc; transition: color 0.2s ease, transform 0.2s ease; }
+        .checkbox-container input[type="checkbox"]:checked + .asterisk-box { color: var(--neon-green); transform: scale(1.2) rotate(15deg); }
+
+        /* GIANT Asterisk Color Picker */
+        .color-picker-container { 
+            position: relative; 
+            width: 44px; 
+            height: 44px; 
+            display: inline-block; 
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        .color-picker-container input[type="color"] {
+            position: absolute; 
+            top: -10px; left: -10px; 
+            width: 64px; height: 64px; 
+            opacity: 0; 
             cursor: pointer;
         }
+        .color-picker-container .color-asterisk {
+            position: absolute; 
+            top: 0; left: 0; 
+            width: 100%; height: 100%; 
+            pointer-events: none;
+            font-size: 64px; 
+            line-height: 58px; 
+            text-align: center; 
+            transition: transform 0.2s ease;
+        }
+        .color-picker-container:hover .color-asterisk {
+            transform: scale(1.1) rotate(10deg);
+        }
 
-        .flex-row { display: flex; gap: 10px; align-items: center; }
-        .checkbox-container { display: flex; align-items: center; gap: 8px; cursor: pointer; margin: 10px 0; }
+        .flex-row { display: flex; gap: 15px; align-items: center; }
+
     </style>
 </head>
 <body>
@@ -126,94 +185,235 @@
     <div id="recording-hint">PRESS [H] TO HIDE UI</div>
 
     <div id="ui-left" class="ui-panel">
+        
+        <label class="section-header">TOPOLOGY & SHAPE</label>
+        
         <div class="control-group">
-            <label>3D TOPOLOGY</label>
+            <label>3D GEOMETRY / 2D CANVAS</label>
             <select id="ctrl-geometry">
                 <option value="sphere">SPHERE</option>
                 <option value="torus">TORUS</option>
                 <option value="octahedron">OCTAHEDRON</option>
                 <option value="cylinder">CYLINDER</option>
+                <option value="plane">PLANE (3D)</option>
+                <option value="cone">CONE</option>
+                <option value="hemisphere">HEMISPHERE</option>
+                <option value="hourglass">HOURGLASS</option>
+                <option value="stacked">STACKED</option>
                 <option value="tunnel">TUNNEL (ROOM)</option>
                 <option value="2d-screen" selected>2D SCREEN</option>
             </select>
         </div>
 
-        <div class="control-group">
-            <label>TYPOGRAPHY CONTENT</label>
-            <input type="text" id="ctrl-text" value="ALGORITHMIC DESIGN * ">
+        <div id="group-3d-distort" class="control-group">
+            <label>3D DISTORT X</label>
+            <input type="range" id="ctrl-scale-x" class="asterisk-slider" min="0.1" max="5" step="0.01" value="1">
+            <label>3D DISTORT Y</label>
+            <input type="range" id="ctrl-scale-y" class="asterisk-slider" min="0.1" max="5" step="0.01" value="1">
+            <label>3D DISTORT Z</label>
+            <input type="range" id="ctrl-scale-z" class="asterisk-slider" min="0.1" max="5" step="0.01" value="1">
             
+            <label class="checkbox-container">
+                <input type="checkbox" id="ctrl-autorotate">
+                <span class="asterisk-box">*</span>
+                <span>3D AUTO-ROTATE</span>
+            </label>
+        </div>
+
+        <label class="section-header">TYPOGRAPHY</label>
+
+        <div class="control-group">
+            <label>CONTENT</label>
+            <input type="text" id="ctrl-text" value="ALGORITHMIC DESIGN * ">
+        </div>
+
+        <div class="control-group">
             <label>TYPEFACE</label>
             <select id="ctrl-font">
                 <option value="Helvetica Neue, Helvetica, Arial, sans-serif">HELVETICA</option>
                 <option value="IBM Plex Sans">IBM PLEX SANS</option>
-                <option value="IBM+Plex+Mono">IBM PLEX MONO</option>
+                <option value="IBM Plex Mono">IBM PLEX MONO</option>
                 <option value="Proza Libre">PROZA LIBRE</option>
                 <option value="Silkscreen">SILKSCREEN (PIXEL)</option>
                 <option value="Pacifico">PACIFICO (SCRIPT)</option>
                 <option value="Syne" selected>SYNE</option>
             </select>
-            <div class="upload-wrapper">
-                <label>UPLOAD FONT</label>
-                <input type="file" id="ctrl-font-upload" accept=".ttf,.otf,.woff">
-            </div>
+            
+            <label>UPLOAD FONT</label>
+            <input type="file" id="ctrl-font-upload" accept=".ttf,.otf,.woff">
         </div>
 
-        <div class="settings-block">
-            <label class="section-header">LAYOUT & MAPPING</label>
+        <label class="section-header">LAYOUT & MAPPING</label>
+        
+        <div class="control-group">
+            <label>TEXT LAYOUT</label>
             <select id="ctrl-text-layout">
                 <option value="linear">LINEAR ROWS</option>
                 <option value="circular" selected>CONCENTRIC CIRCLES</option>
                 <option value="spiral">SPIRAL</option>
             </select>
-            <label>MAPPING STYLE</label>
-            <select id="ctrl-mapping-style">
-                <option value="0">UV WRAP</option>
-                <option value="1" selected>PLANAR (FLAT)</option>
-                <option value="2">MATCAP</option>
-            </select>
-            <label>BASE RADIUS / LOOPS</label>
-            <input type="range" id="ctrl-base-radius" class="asterisk-slider" min="10" max="400" value="120">
-            <input type="range" id="ctrl-radial-loops" class="asterisk-slider" min="1" max="20" value="1">
+            
+            <div id="group-3d-mapping">
+                <label>3D MAPPING STYLE</label>
+                <select id="ctrl-mapping-style">
+                    <option value="0">UV WRAP</option>
+                    <option value="1" selected>PLANAR (FLAT)</option>
+                    <option value="2">MATCAP</option>
+                </select>
+            </div>
+
+            <label>MAPPING ANGLE (DIRECTION)</label>
+            <input type="range" id="ctrl-angle" class="asterisk-slider" min="0" max="360" step="1" value="0">
+
+            <label>BASE RADIUS (SIZE)</label>
+            <input type="range" id="ctrl-base-radius" class="asterisk-slider" min="0" max="1000" step="1" value="120">
+            
+            <label>RADIAL LOOPS</label>
+            <input type="range" id="ctrl-radial-loops" class="asterisk-slider" min="1" max="50" step="1" value="1">
+            
+            <label>GLOBAL ZOOM (SCALE)</label>
+            <input type="range" id="ctrl-planar-spread" class="asterisk-slider" min="0.01" max="5" step="0.01" value="1.0">
+            
+            <label class="checkbox-container">
+                <input type="checkbox" id="ctrl-seamless" checked>
+                <span class="asterisk-box">*</span>
+                <span>SEAMLESS TILING</span>
+            </label>
         </div>
 
-        <div class="settings-block">
-            <label class="section-header">STYLE & SIZE</label>
+        <label class="section-header">STYLE, FILL & BACKGROUND</label>
+        
+        <div class="control-group">
+            <label>TEXT STYLE</label>
             <select id="ctrl-text-style">
                 <option value="fill" selected>FILL ONLY</option>
                 <option value="outline">OUTLINE ONLY</option>
                 <option value="both">BOTH</option>
             </select>
+
             <label>TEXT SIZE</label>
-            <input type="range" id="ctrl-text-scale" class="asterisk-slider" min="5" max="200" value="40">
+            <input type="range" id="ctrl-text-scale" class="asterisk-slider" min="5" max="500" step="1" value="40">
+            
+            <label>LETTER SPACING</label>
+            <input type="range" id="ctrl-letter-spacing" class="asterisk-slider" min="-50" max="200" step="0.5" value="10">
         </div>
 
-        <div class="settings-block">
-            <label class="section-header">COLORS & FILL</label>
+        <!-- DYNAMIC FILL SETTINGS -->
+        <div class="control-group" id="group-fill-settings">
+            <label>FILL MODE</label>
             <select id="ctrl-fill-mode">
                 <option value="solid" selected>SOLID</option>
                 <option value="gradient">GRADIENT</option>
             </select>
-            <label>FILL COLOR 1 & OPACITY</label>
-            <div class="flex-row">
-                <input type="color" id="ctrl-color1" value="#000000">
-                <input type="range" id="ctrl-opacity1" class="asterisk-slider" min="0" max="1" step="0.01" value="1">
+            
+            <div class="dynamic-group" style="display: block;">
+                <div class="flex-row">
+                    <div class="color-picker-container">
+                        <input type="color" id="ctrl-color1" value="#000000">
+                        <span class="color-asterisk" id="disp-color1" style="color: #000000;">*</span>
+                    </div>
+                    <div style="flex-grow: 1;">
+                        <label style="margin-top:0;">FILL OPACITY 1</label>
+                        <input type="range" id="ctrl-opacity1" class="asterisk-slider" min="0" max="1" step="0.01" value="1">
+                    </div>
+                </div>
             </div>
-            <label>OUTLINE SETTINGS</label>
-            <div class="flex-row">
-                <input type="color" id="ctrl-outline-color1" value="#39FF14">
-                <input type="range" id="ctrl-outline-thickness" class="asterisk-slider" min="0.25" max="40" value="4">
-            </div>
-            <label>BACKGROUND & ALPHA</label>
-            <div class="flex-row">
-                <input type="color" id="ctrl-bg-color" value="#ffffff">
-                <input type="range" id="ctrl-bg-alpha" class="asterisk-slider" min="0" max="1" step="0.01" value="0">
+
+            <div class="dynamic-group" id="group-fill-color2">
+                <div class="flex-row">
+                    <div class="color-picker-container">
+                        <input type="color" id="ctrl-color2" value="#000000">
+                        <span class="color-asterisk" id="disp-color2" style="color: #000000;">*</span>
+                    </div>
+                    <div style="flex-grow: 1;">
+                        <label style="margin-top:0;">FILL OPACITY 2</label>
+                        <input type="range" id="ctrl-opacity2" class="asterisk-slider" min="0" max="1" step="0.01" value="0">
+                    </div>
+                </div>
             </div>
         </div>
+
+        <!-- DYNAMIC OUTLINE SETTINGS -->
+        <div class="control-group" id="group-outline-settings">
+            <label>OUTLINE THICKNESS</label>
+            <input type="range" id="ctrl-outline-thickness" class="asterisk-slider" min="0.1" max="100" step="0.1" value="4">
+
+            <label>OUTLINE MODE</label>
+            <select id="ctrl-outline-mode">
+                <option value="solid" selected>SOLID COLOR</option>
+                <option value="gradient">GRADIENT</option>
+            </select>
+            
+            <div class="dynamic-group" style="display: block;">
+                <div class="flex-row">
+                    <div class="color-picker-container">
+                        <input type="color" id="ctrl-outline-color1" value="#39FF14">
+                        <span class="color-asterisk" id="disp-outline-color1" style="color: #39FF14;">*</span>
+                    </div>
+                    <div style="flex-grow: 1;">
+                        <label style="margin-top:0;">OUTLINE OPACITY 1</label>
+                        <input type="range" id="ctrl-outline-opacity1" class="asterisk-slider" min="0" max="1" step="0.01" value="1">
+                    </div>
+                </div>
+            </div>
+
+            <div class="dynamic-group" id="group-outline-color2">
+                <div class="flex-row">
+                    <div class="color-picker-container">
+                        <input type="color" id="ctrl-outline-color2" value="#000000">
+                        <span class="color-asterisk" id="disp-outline-color2" style="color: #000000;">*</span>
+                    </div>
+                    <div style="flex-grow: 1;">
+                        <label style="margin-top:0;">OUTLINE OPACITY 2</label>
+                        <input type="range" id="ctrl-outline-opacity2" class="asterisk-slider" min="0" max="1" step="0.01" value="0">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DYNAMIC BACKGROUND SETTINGS -->
+        <div class="control-group">
+            <label>BACKGROUND MODE</label>
+            <select id="ctrl-bg-mode">
+                <option value="0" selected>SOLID</option>
+                <option value="1">LINEAR GRADIENT</option>
+                <option value="2">RADIAL GRADIENT</option>
+            </select>
+
+            <div class="dynamic-group" style="display: block;">
+                <div class="flex-row">
+                    <div class="color-picker-container">
+                        <input type="color" id="ctrl-bg-color" value="#ffffff">
+                        <span class="color-asterisk" id="disp-bg-color" style="color: #ffffff;">*</span>
+                    </div>
+                    <div style="flex-grow: 1;">
+                        <label style="margin-top:0;">BG OPACITY 1</label>
+                        <input type="range" id="ctrl-bg-alpha" class="asterisk-slider" min="0" max="1" step="0.01" value="0">
+                    </div>
+                </div>
+            </div>
+
+            <div class="dynamic-group" id="group-bg-color2">
+                <div class="flex-row">
+                    <div class="color-picker-container">
+                        <input type="color" id="ctrl-bg-color2" value="#000000">
+                        <span class="color-asterisk" id="disp-bg-color2" style="color: #000000;">*</span>
+                    </div>
+                    <div style="flex-grow: 1;">
+                        <label style="margin-top:0;">BG OPACITY 2</label>
+                        <input type="range" id="ctrl-bg-alpha2" class="asterisk-slider" min="0" max="1" step="0.01" value="1">
+                    </div>
+                </div>
+            </div>
+        </div>
+
     </div>
 
     <div id="ui-right" class="ui-panel">
+        <label class="section-header">VISUAL ENGINE</label>
+        
         <div class="control-group">
-            <label class="section-header">VISUAL ENGINE</label>
+            <label>ENGINE MODE</label>
             <select id="ctrl-render-mode">
                 <option value="text">CLASSIC</option>
                 <option value="slime" selected>SLIME MOLD</option>
@@ -222,35 +422,73 @@
                 <option value="ascii">ASCII</option>
                 <option value="algorithmic">ALGORITHMIC</option>
             </select>
-            <label>ASCII MODE</label>
+            
+            <label>ASCII / ALGORITHMIC SET</label>
             <select id="ctrl-ascii-mode">
-                <option value="alphabetic">A-Z</option>
-                <option value="cp437">CP437</option>
-                <option value="numerical">0-9</option>
+                <option value="alphabetic">ALPHABETIC (A-Z)</option>
+                <option value="cp437">CODE PAGE 437</option>
+                <option value="numerical">NUMERICAL (0-9)</option>
                 <option value="binary" selected>BLOCKS</option>
             </select>
+            
+            <label class="checkbox-container">
+                <input type="checkbox" id="ctrl-is-liquid" checked>
+                <span class="asterisk-box">*</span>
+                <span>ENABLE LIQUID MERGE</span>
+            </label>
+
+            <label>GRID SIZE (MATRIX)</label>
+            <input type="range" id="ctrl-grid-size" class="asterisk-slider" min="2" max="100" step="1" value="12">
+            
+            <label>SHAPE SCALE</label>
+            <input type="range" id="ctrl-shape-scale" class="asterisk-slider" min="0.1" max="5" step="0.05" value="1.5">
+            
+            <div id="group-3d-extrusion">
+                <label>3D EXTRUSION (DEPTH)</label>
+                <input type="range" id="ctrl-displacement" class="asterisk-slider" min="0" max="1" step="0.01" value="0">
+            </div>
         </div>
 
-        <div class="settings-block">
-            <label class="section-header">DYNAMICS</label>
-            <label>FLOW X / Y / ANGLE</label>
-            <input type="range" id="ctrl-speed-x" class="asterisk-slider" min="-1" max="1" step="0.01" value="0.1">
-            <input type="range" id="ctrl-speed-y" class="asterisk-slider" min="-1" max="1" step="0.01" value="0.05">
-            <input type="range" id="ctrl-angle" class="asterisk-slider" min="0" max="360" value="0">
+        <label class="section-header">DYNAMICS</label>
+        
+        <div class="control-group">
+            <label>FLOW SPEED X</label>
+            <input type="range" id="ctrl-speed-x" class="asterisk-slider" min="-2" max="2" step="0.001" value="0.1">
+            <label>FLOW SPEED Y</label>
+            <input type="range" id="ctrl-speed-y" class="asterisk-slider" min="-2" max="2" step="0.001" value="0.05">
+            
             <label>WAVE DISTORTION</label>
-            <input type="range" id="ctrl-wave" class="asterisk-slider" min="0" max="100" value="0">
+            <input type="range" id="ctrl-wave" class="asterisk-slider" min="0" max="200" step="0.1" value="0">
+            <label>WAVE SPEED</label>
+            <input type="range" id="ctrl-wave-speed" class="asterisk-slider" min="0" max="0.05" step="0.0001" value="0.0005">
+            
+            <label>MAGNETIC PULL</label>
+            <input type="range" id="ctrl-magnet" class="asterisk-slider" min="-2" max="2" step="0.01" value="0.5">
+            
+            <label class="checkbox-container">
+                <input type="checkbox" id="ctrl-feedback-glitch">
+                <span class="asterisk-box">*</span>
+                <span>FEEDBACK GLITCH (ZOOM)</span>
+            </label>
         </div>
 
-        <div class="settings-block">
-            <label class="section-header">GLOBAL FILTERS</label>
-            <label>MOTION BLUR / TRAILS</label>
-            <input type="range" id="ctrl-motion-blur" class="asterisk-slider" min="0" max="40" value="0">
-            <input type="range" id="ctrl-trail" class="asterisk-slider" min="0" max="0.98" step="0.01" value="0">
-            <label>RGB SPLIT / SOLARISATION</label>
-            <input type="range" id="ctrl-chroma" class="asterisk-slider" min="0" max="0.05" step="0.001" value="0">
-            <input type="range" id="ctrl-solarisation" class="asterisk-slider" min="0" max="5" step="0.1" value="0">
-            <label>MAGNETIC PULL</label>
-            <input type="range" id="ctrl-magnet" class="asterisk-slider" min="-1" max="1" step="0.1" value="0.5">
+        <label class="section-header">GLOBAL FILTERS</label>
+        
+        <div class="control-group">
+            <label>INK BLEED (BASE BLUR)</label>
+            <input type="range" id="ctrl-ink-bleed" class="asterisk-slider" min="0" max="50" step="0.5" value="0">
+            
+            <label>MOTION BLUR (DIRECTIONAL)</label>
+            <input type="range" id="ctrl-motion-blur" class="asterisk-slider" min="0" max="50" step="0.1" value="0">
+            
+            <label>MOTION TRAILS (SMEAR)</label>
+            <input type="range" id="ctrl-trail" class="asterisk-slider" min="0" max="0.99" step="0.005" value="0">
+            
+            <label>RGB SPLIT (CHROMATIC)</label>
+            <input type="range" id="ctrl-chroma" class="asterisk-slider" min="0" max="0.2" step="0.001" value="0">
+            
+            <label>SOLARISATION (METALLIC)</label>
+            <input type="range" id="ctrl-solarisation" class="asterisk-slider" min="0" max="10" step="0.05" value="0">
         </div>
     </div>
 
@@ -265,9 +503,10 @@
         const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
         camera.position.z = 5;
 
+        const dpr = Math.min(window.devicePixelRatio, 2);
         const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
         renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setPixelRatio(dpr);
         renderer.autoClearColor = false; 
         container.appendChild(renderer.domElement);
 
@@ -292,7 +531,7 @@
         canvasTexture.minFilter = THREE.LinearFilter;
         canvasTexture.wrapS = canvasTexture.wrapT = THREE.RepeatWrapping;
 
-        // --- 3D OBJECT SHADER ---
+        // --- 3D OBJECT SHADER WITH BACKGROUND GRADIENTS ---
         const shaderMaterial = new THREE.ShaderMaterial({
             uniforms: {
                 u_texture: { value: canvasTexture },
@@ -301,14 +540,24 @@
                 u_seamless: { value: true },
                 u_isLiquid: { value: true },
                 u_isGradient: { value: false },
+                u_isOutlineGradient: { value: false },
                 u_color1: { value: new THREE.Color('#000000') },
                 u_opacity1: { value: 1.0 },
                 u_color2: { value: new THREE.Color('#000000') },
                 u_opacity2: { value: 0.0 },
                 u_outlineColor1: { value: new THREE.Color('#39FF14') },
                 u_outlineOpacity1: { value: 1.0 },
-                u_bgColor: { value: new THREE.Color('#000000') },
+                u_outlineColor2: { value: new THREE.Color('#000000') },
+                u_outlineOpacity2: { value: 0.0 },
+                
+                // Background Expansion
+                u_resolution: { value: new THREE.Vector2(window.innerWidth * dpr, window.innerHeight * dpr) },
+                u_bgMode: { value: 0.0 }, // 0: Solid, 1: Linear, 2: Radial
+                u_bgColor: { value: new THREE.Color('#ffffff') },
                 u_bgAlpha: { value: 0.0 },
+                u_bgColor2: { value: new THREE.Color('#000000') },
+                u_bgAlpha2: { value: 1.0 },
+
                 u_displacement: { value: 0.0 },
                 u_angle: { value: 0.0 }
             },
@@ -319,11 +568,18 @@
                 varying float vElevation;
                 void main() {
                     vec2 baseUv = uv;
-                    if (u_mappingStyle == 1.0) baseUv = (position.xy / (3.6 * u_planarSpread)) + 0.5;
-                    else if (u_mappingStyle == 2.0) {
+                    
+                    if (u_mappingStyle == 1.0) {
+                        baseUv = (position.xy / 3.6) + 0.5;
+                    } else if (u_mappingStyle == 2.0) {
                         vec3 viewNorm = normalize(normalMatrix * normal);
                         baseUv = viewNorm.xy * 0.5 + 0.5;
                     }
+                    
+                    // KORREKTUR: Universeller, symmetrischer Zoom von der Mitte aus. 
+                    // Verhindert, dass konzentrische Kreise im UV WRAP Modus verzerrt werden!
+                    baseUv = (baseUv - 0.5) / u_planarSpread + 0.5;
+                    
                     float s = sin(u_angle), c = cos(u_angle);
                     vec2 cUv = baseUv - 0.5;
                     vFinalUv = vec2(cUv.x * c - cUv.y * s, cUv.x * s + cUv.y * c) + 0.5;
@@ -334,62 +590,98 @@
                 }
             `,
             fragmentShader: `
+                uniform vec2 u_resolution;
+                uniform float u_bgMode;
                 uniform sampler2D u_texture;
-                uniform float u_mappingStyle, u_bgAlpha;
-                uniform bool u_seamless, u_isLiquid, u_isGradient;
-                uniform vec3 u_color1, u_color2, u_outlineColor1, u_bgColor;
-                uniform float u_opacity1, u_opacity2, u_outlineOpacity1;
+                uniform float u_mappingStyle, u_bgAlpha, u_bgAlpha2;
+                uniform bool u_seamless, u_isLiquid, u_isGradient, u_isOutlineGradient;
+                uniform vec3 u_color1, u_color2, u_outlineColor1, u_outlineColor2, u_bgColor, u_bgColor2;
+                uniform float u_opacity1, u_opacity2, u_outlineOpacity1, u_outlineOpacity2;
                 varying vec2 vFinalUv;
                 varying float vElevation;
+
                 void main() {
-                    if (!u_seamless && (u_mappingStyle >= 1.0) && (vFinalUv.x < 0.0 || vFinalUv.x > 1.0 || vFinalUv.y < 0.0 || vFinalUv.y > 1.0)) {
-                        if (u_bgAlpha < 0.01) discard;
-                        gl_FragColor = vec4(u_bgColor, u_bgAlpha); return;
+                    // Generiere den Hintergrund
+                    vec2 screenUv = gl_FragCoord.xy / u_resolution;
+                    vec4 bg = vec4(u_bgColor, u_bgAlpha);
+                    
+                    if (u_bgMode == 1.0) { // Linear (Oben nach Unten)
+                        bg = mix(vec4(u_bgColor, u_bgAlpha), vec4(u_bgColor2, u_bgAlpha2), 1.0 - screenUv.y);
+                    } else if (u_bgMode == 2.0) { // Radial (Mitte auslaufend)
+                        float dist = distance(screenUv, vec2(0.5)) * 1.414;
+                        bg = mix(vec4(u_bgColor, u_bgAlpha), vec4(u_bgColor2, u_bgAlpha2), clamp(dist, 0.0, 1.0));
                     }
+
+                    if (!u_seamless && (u_mappingStyle >= 1.0) && (vFinalUv.x < 0.0 || vFinalUv.x > 1.0 || vFinalUv.y < 0.0 || vFinalUv.y > 1.0)) {
+                        if (bg.a < 0.01) discard;
+                        gl_FragColor = bg; return;
+                    }
+                    
                     vec4 tex = texture2D(u_texture, vFinalUv);
                     float maskR = u_isLiquid ? smoothstep(0.2, 0.4, tex.r) : smoothstep(0.1, 0.2, tex.r);
                     float maskG = u_isLiquid ? smoothstep(0.2, 0.4, tex.g) : smoothstep(0.1, 0.2, tex.g);
-                    vec4 fill = vec4(u_color1, u_opacity1 * maskR);
-                    vec4 outl = vec4(u_outlineColor1, u_outlineOpacity1 * maskG);
+                    
+                    vec4 c1 = vec4(u_color1, u_opacity1);
+                    vec4 c2 = vec4(u_color2, u_opacity2);
+                    vec4 fillBase = u_isGradient ? mix(c1, c2, clamp(vFinalUv.y + sin(vFinalUv.x * 10.0) * 0.1, 0.0, 1.0)) : c1;
+
+                    vec4 oc1 = vec4(u_outlineColor1, u_outlineOpacity1);
+                    vec4 oc2 = vec4(u_outlineColor2, u_outlineOpacity2);
+                    vec4 outBase = u_isOutlineGradient ? mix(oc1, oc2, clamp(vFinalUv.y + sin(vFinalUv.x * 10.0) * 0.1, 0.0, 1.0)) : oc1;
+
+                    vec4 fill = vec4(fillBase.rgb, fillBase.a * maskR);
+                    vec4 outl = vec4(outBase.rgb, outBase.a * maskG);
+                    
                     vec3 rgb = mix(fill.rgb, outl.rgb, outl.a);
                     float alpha = outl.a + fill.a * (1.0 - outl.a);
-                    if (alpha < 0.01 && u_bgAlpha < 0.01) discard;
-                    gl_FragColor = vec4(mix(u_bgColor, rgb * (1.0 + vElevation*0.5), alpha), mix(u_bgAlpha, 1.0, alpha));
+                    if (alpha < 0.01 && bg.a < 0.01) discard;
+                    
+                    gl_FragColor = vec4(mix(bg.rgb, rgb * (1.0 + vElevation*0.5), alpha), mix(bg.a, 1.0, alpha));
                 }
             `,
             transparent: true, side: THREE.DoubleSide
         });
 
         // --- POST PROCESSING ---
-        const rtMain = new THREE.WebGLRenderTarget(window.innerWidth, window.innerHeight);
-        const rtAccum1 = new THREE.WebGLRenderTarget(window.innerWidth, window.innerHeight);
-        const rtAccum2 = new THREE.WebGLRenderTarget(window.innerWidth, window.innerHeight);
+        let rtMain = new THREE.WebGLRenderTarget(window.innerWidth * dpr, window.innerHeight * dpr);
+        let rtAccum1 = new THREE.WebGLRenderTarget(window.innerWidth * dpr, window.innerHeight * dpr);
+        let rtAccum2 = new THREE.WebGLRenderTarget(window.innerWidth * dpr, window.innerHeight * dpr);
         let readAccum = rtAccum1, writeAccum = rtAccum2;
 
         const ppScene = new THREE.Scene();
         const ppCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
         const ppMaterial = new THREE.ShaderMaterial({
-            uniforms: { tDiffuse: {value:null}, tAccum: {value:null}, u_chroma:{value:0}, u_sol:{value:0}, u_mb:{value:0}, u_trail:{value:0}, u_sx:{value:0}, u_sy:{value:0} },
+            uniforms: { tDiffuse: {value:null}, tAccum: {value:null}, u_chroma:{value:0}, u_solarisation:{value:0}, u_motionBlur:{value:0}, u_trail:{value:0}, u_speedX:{value:0}, u_speedY:{value:0} },
             vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position, 1.0); }`,
             fragmentShader: `
                 uniform sampler2D tDiffuse, tAccum;
-                uniform float u_chroma, u_sol, u_mb, u_trail, u_sx, u_sy;
+                uniform float u_chroma, u_solarisation, u_motionBlur, u_trail, u_speedX, u_speedY;
                 varying vec2 vUv;
                 void main() {
                     vec4 col = vec4(0.0);
-                    if(u_mb > 0.0) {
-                        vec2 dir = vec2(u_sx, -u_sy) * u_mb * 0.01;
-                        for(float i=-4.0; i<=4.0; i++) col += texture2D(tDiffuse, vUv + dir*i);
-                        col /= 9.0;
+                    if(u_motionBlur > 0.0) {
+                        vec2 dir = vec2(u_speedX, -u_speedY) * u_motionBlur * 0.05;
+                        float w = 0.0;
+                        for(float i=-6.0; i<=6.0; i+=1.0) { col += texture2D(tDiffuse, vUv + dir*i); w += 1.0; }
+                        col /= w;
                     } else col = texture2D(tDiffuse, vUv);
+                    
                     if(u_chroma > 0.0) {
-                        col.r = texture2D(tDiffuse, vUv + vec2(u_chroma, 0)).r;
-                        col.b = texture2D(tDiffuse, vUv - vec2(u_chroma, 0)).b;
+                        col.r = max(col.r, texture2D(tDiffuse, vUv + vec2(u_chroma, 0)).r);
+                        col.b = max(col.b, texture2D(tDiffuse, vUv - vec2(u_chroma, 0)).b);
                     }
-                    if(u_sol > 0.0) col.rgb = mix(col.rgb, 0.5 + 0.5 * sin(col.rgb * u_sol * 8.0 - 1.57), min(u_sol, 1.0));
-                    gl_FragColor = mix(col, texture2D(tAccum, vUv), u_trail);
+                    
+                    vec4 accum = texture2D(tAccum, vUv);
+                    
+                    if(u_solarisation > 0.0) {
+                        vec3 solColor = 0.5 + 0.5 * sin((accum.rgb * u_solarisation * 5.0) - 1.57);
+                        accum.rgb = mix(accum.rgb, solColor, min(u_solarisation, 1.0));
+                    }
+                    
+                    gl_FragColor = mix(col, accum, u_trail);
                 }
-            `
+            `,
+            transparent: true
         });
         ppScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2), ppMaterial));
 
@@ -398,37 +690,150 @@
             torus: new THREE.TorusGeometry(1.5, 0.5, 32, 100),
             octahedron: new THREE.OctahedronGeometry(2, 0),
             cylinder: new THREE.CylinderGeometry(1.5, 1.5, 4, 64),
+            plane: new THREE.PlaneGeometry(4, 4, 64, 64),
+            cone: new THREE.ConeGeometry(1.5, 4, 64, 16),
+            hemisphere: new THREE.SphereGeometry(2, 64, 64, 0, Math.PI * 2, 0, Math.PI / 2),
+            hourglass: (function() {
+                const pts = [];
+                for(let i=0; i<=64; i++) {
+                    let y = (i/64)*4 - 2;
+                    let x = 0.5 + (y*y)*0.2;
+                    pts.push(new THREE.Vector2(x, y));
+                }
+                return new THREE.LatheGeometry(pts, 128);
+            })(),
+            stacked: (function() {
+                const pts = [];
+                for(let i=0; i<=100; i++) {
+                    let y = (i/100)*4 - 2;
+                    let x = 1.0 + Math.sin(y * Math.PI * 2.5) * 0.3;
+                    pts.push(new THREE.Vector2(x, y));
+                }
+                return new THREE.LatheGeometry(pts, 128);
+            })(),
             tunnel: (function(){ 
                 const g = new THREE.CylinderGeometry(4,4,50,4,1,true); 
                 g.rotateX(Math.PI/2); g.rotateZ(Math.PI/4); return g; 
             })(),
             '2d-screen': new THREE.PlaneGeometry(100, 100)
         };
-        geometries.octahedron.computeVertexNormals();
+        
+        for (let key in geometries) geometries[key].computeVertexNormals();
 
+        // --- MAIN 3D OBJECT ---
+        let currentMesh = new THREE.Mesh(geometries['2d-screen'], shaderMaterial);
+        scene.add(currentMesh);
+
+        // --- STATE ---
         const state = {
+            geometry: "2d-screen",
             text: "ALGORITHMIC DESIGN * ", font: "Syne", textStyle: "fill", textLayout: "circular", 
-            radialLoops: 1, baseRadius: 120, letterSpacing: 10, mappingStyle: 1, planarSpread: 1,
-            seamless: true, speedX: 0.1, speedY: 0.05, angle: 0, textScale: 40, waveAmp: 0,
-            renderMode: "slime", asciiMode: "binary", magneticForce: 0.5, magnetU: 0.5, magnetV: 0.5, isHovering: false
+            radialLoops: 1, baseRadius: 120, letterSpacing: 10, mappingStyle: 1, planarSpread: 1.0,
+            seamless: true, speedX: 0.1, speedY: 0.05, angle: 0, textScale: 40, waveAmp: 0, waveSpeed: 0.0005,
+            renderMode: "slime", asciiMode: "binary", isLiquid: true,
+            gridSize: 12, shapeScale: 1.5, outlineThickness: 4, inkBleed: 0,
+            magneticForce: 0.5, magnetU: 0.5, magnetV: 0.5, isHovering: false,
+            offsetX: 0, offsetY: 0, waveTime: 0, feedbackGlitch: false,
+            bgMode: 0, scaleX: 1, scaleY: 1, scaleZ: 1, autorotate: false
         };
 
         const ASCII_MODES = { alphabetic: "ABCDEFGHIJKLMNOPQRSTUVWXYZ", cp437: "░▒▓█▄▀▌▐", numerical: "0123456789", binary: " █" };
 
+        // --- DYNAMIC UI LOGIC ---
+        function updateUIVisibility() {
+            // KORREKTUR: 3D-Einstellungen für alle Topologien offen lassen! (Auch 2D Plane kann verzerrt & extrudiert werden)
+            
+            // DYNAMISCHE FARBEN/STYLES AUSBLENDEN
+            const txtStyle = document.getElementById('ctrl-text-style').value;
+            document.getElementById('group-fill-settings').style.display = (txtStyle === 'fill' || txtStyle === 'both') ? 'block' : 'none';
+            document.getElementById('group-outline-settings').style.display = (txtStyle === 'outline' || txtStyle === 'both') ? 'block' : 'none';
+
+            // DYNAMISCHE GRADIENTS (FILL, OUTLINE, BG)
+            document.getElementById('group-fill-color2').style.display = document.getElementById('ctrl-fill-mode').value === 'gradient' ? 'block' : 'none';
+            document.getElementById('group-outline-color2').style.display = document.getElementById('ctrl-outline-mode').value === 'gradient' ? 'block' : 'none';
+            document.getElementById('group-bg-color2').style.display = document.getElementById('ctrl-bg-mode').value !== '0' ? 'block' : 'none';
+        }
+        updateUIVisibility();
+
+        // --- RAYCASTER (MAC TOUCHPAD FIX) ---
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2(-9999, -9999);
+
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = (e.clientX / window.innerWidth) * 2 - 1; 
+            mouse.y = -(e.clientY / window.innerHeight) * 2 - 1;
+            mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        });
+        
+        window.addEventListener('touchmove', (e) => {
+            if(e.touches.length > 0) {
+                mouse.x = (e.touches[0].clientX / window.innerWidth) * 2 - 1; 
+                mouse.y = -(e.touches[0].clientY / window.innerHeight) * 2 + 1;
+            }
+        });
+
+        function updateMagnet() {
+            if (mouse.x === -9999) return; 
+            
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObject(currentMesh);
+            
+            if (intersects.length > 0) {
+                let baseU, baseV;
+                if (state.mappingStyle === 1) {
+                    baseU = intersects[0].point.x / 3.6 + 0.5;
+                    baseV = intersects[0].point.y / 3.6 + 0.5;
+                    baseU = (baseU - 0.5) / state.planarSpread + 0.5;
+                    baseV = (baseV - 0.5) / state.planarSpread + 0.5;
+                } else if (state.mappingStyle === 2) {
+                    baseU = intersects[0].uv.x;
+                    baseV = intersects[0].uv.y;
+                    baseU = (baseU - 0.5) / state.planarSpread + 0.5;
+                    baseV = (baseV - 0.5) / state.planarSpread + 0.5;
+                } else {
+                    baseU = intersects[0].uv.x / state.planarSpread;
+                    baseV = (intersects[0].uv.y - 0.5) / state.planarSpread + 0.5;
+                }
+
+                let rad = state.angle * (Math.PI / 180), s = Math.sin(rad), c = Math.cos(rad);
+                state.magnetU = (baseU - 0.5) * c - (baseV - 0.5) * s + 0.5;
+                state.magnetV = (baseU - 0.5) * s + (baseV - 0.5) * c + 0.5;
+                state.isHovering = true;
+            } else {
+                state.isHovering = false;
+            }
+        }
+
+        // --- CANVAS RENDERER ---
         function updateCanvas() {
             const sTS = state.textScale * RES, sSX = state.speedX * RES, sSY = state.speedY * RES;
             const sWA = state.waveAmp * RES, sLS = state.letterSpacing * RES, sBR = state.baseRadius * RES;
-            state.offsetX = (state.offsetX || 0) + sSX;
-            state.offsetY = (state.offsetY || 0) + sSY;
-            state.waveTime = (state.waveTime || 0) + 0.05;
+            const sOT = state.outlineThickness * (state.textScale / 100) * RES;
+            
+            state.offsetX += sSX; state.offsetY += sSY; state.waveTime += state.waveSpeed * 100;
 
+            tCtx.filter = 'none';
+            tCtx.globalCompositeOperation = 'source-over';
             tCtx.clearRect(0,0, BUF_SIZE, BUF_SIZE);
-            tCtx.font = `bold ${sTS}px ${state.font}, sans-serif`;
-            tCtx.textAlign = 'center'; tCtx.textBaseline = 'middle';
-            tCtx.globalCompositeOperation = 'lighten';
 
+            tCtx.font = `${sTS}px '${state.font}', sans-serif`;
+            tCtx.lineWidth = Math.max(0.5, sOT);
+            tCtx.lineJoin = 'round'; tCtx.lineCap = 'round';
+            tCtx.globalCompositeOperation = 'lighten';
+            if (tCtx.letterSpacing !== undefined) tCtx.letterSpacing = sLS + "px";
+            
+            let baseBlur = state.inkBleed * RES;
+            if (state.renderMode === 'slime') baseBlur += 3 * RES;
+            if (state.renderMode !== 'text' && state.renderMode !== 'slime') {
+                baseBlur += (state.gridSize * RES * 0.5) * 0.6; 
+            }
+            tCtx.filter = baseBlur > 0 ? `blur(${baseBlur}px)` : 'none';
+
+            let mX = state.magnetU * BUF_SIZE, mY = (1.0 - state.magnetV) * BUF_SIZE;
             const cx = BUF_SIZE/2, cy = BUF_SIZE/2;
+
             if(state.textLayout === 'circular' || state.textLayout === 'spiral') {
+                tCtx.textAlign = 'center'; tCtx.textBaseline = 'middle';
                 let curR = sBR;
                 for(let i=0; i<state.radialLoops; i++) {
                     let dir = i%2?1:-1, aOff = (state.offsetX/200)*dir;
@@ -436,50 +841,118 @@
                     while(curA < Math.PI*2) {
                         let char = state.text[charIdx % state.text.length];
                         let cW = tCtx.measureText(char).width + sLS;
+                        if (cW <= 0) break;
                         let cA = cW / curR;
                         let rW = Math.sin(curA*5 + state.waveTime)*sWA;
-                        let x = cx + Math.cos(aOff+curA)* (curR+rW), y = cy + Math.sin(aOff+curA)*(curR+rW);
-                        tCtx.save(); tCtx.translate(x,y); tCtx.rotate(aOff+curA+Math.PI/2);
+                        
+                        let baseA = (state.textLayout==='spiral' ? state.offsetX/200 : aOff) + curA + cA/2 - Math.PI/2;
+                        let tx = cx + Math.cos(baseA)*(curR-rW), ty = cy + Math.sin(baseA)*(curR-rW);
+
+                        if (state.magneticForce !== 0 && state.isHovering) {
+                            let dx = tx - mX, dy = ty - mY, dist = Math.sqrt(dx*dx+dy*dy), maxD = BUF_SIZE * 0.35;
+                            if(dist < maxD && dist > 0) {
+                                let force = Math.pow(1.0 - dist/maxD, 2) * state.magneticForce * 250 * RES;
+                                tx -= (dx/dist)*force; ty -= (dy/dist)*force;
+                            }
+                        }
+
+                        tCtx.save(); tCtx.translate(tx,ty); tCtx.rotate(baseA+Math.PI/2);
                         if(state.textStyle !== 'outline') { tCtx.fillStyle='#f00'; tCtx.fillText(char,0,0); }
-                        if(state.textStyle !== 'fill') { tCtx.strokeStyle='#0f0'; tCtx.lineWidth=2*RES; tCtx.strokeText(char,0,0); }
-                        tCtx.restore(); curA += cA; charIdx++; if(charIdx > 1000) break;
+                        if(state.textStyle !== 'fill') { tCtx.strokeStyle='#0f0'; tCtx.strokeText(char,0,0); }
+                        tCtx.restore(); 
+                        
+                        curA += cA; charIdx++; 
+                        if(state.textLayout==='spiral') curR = sBR + (curA/(2*Math.PI))*sTS*1.2;
+                        if(charIdx > 5000) break;
                     }
-                    curR += sTS*1.2;
+                    if(state.textLayout==='circular') curR += sTS*1.2;
+                    else break;
                 }
             } else {
-                tCtx.textAlign = 'left';
-                let tw = tCtx.measureText(state.text).width || 100;
-                for(let y=-sTS; y<BUF_SIZE+sTS; y+=sTS*1.2) {
-                    let x = -((state.offsetX + Math.sin(y*0.01+state.waveTime)*sWA) % tw);
-                    while(x < BUF_SIZE) {
-                        if(state.textStyle !== 'outline') { tCtx.fillStyle='#f00'; tCtx.fillText(state.text, x, y); }
-                        if(state.textStyle !== 'fill') { tCtx.strokeStyle='#0f0'; tCtx.lineWidth=2*RES; tCtx.strokeText(state.text, x, y); }
-                        x += tw;
+                tCtx.textAlign = 'left'; tCtx.textBaseline = 'top';
+                let tw = tCtx.measureText(state.text).width || 100*RES;
+                let lsY = sTS*1.2;
+                let repsX = Math.max(1, Math.round(BUF_SIZE / tw)), scX = (BUF_SIZE / repsX) / tw;
+                let repsY = Math.max(1, Math.round(BUF_SIZE / lsY)), scY = (BUF_SIZE / repsY) / lsY;
+                tCtx.save(); tCtx.scale(scX, scY);
+                let stX = -(((state.offsetX/scX) % tw + tw) % tw) - tw;
+                let stY = -(((state.offsetY/scY) % lsY + lsY) % lsY) - lsY;
+
+                for(let y=stY; y<(BUF_SIZE/scY)+lsY; y+=lsY) {
+                    let wv = Math.sin((y*scY*0.01/RES)+state.waveTime)*(sWA/scX);
+                    for(let x=stX; x<(BUF_SIZE/scX)+tw; x+=tw) {
+                        
+                        let tx = x+wv, ty = y;
+                        if (state.magneticForce !== 0 && state.isHovering) {
+                            let ax = tx*scX, ay = ty*scY, dx = ax-mX, dy = ay-mY, dist = Math.sqrt(dx*dx+dy*dy), maxD = BUF_SIZE * 0.35;
+                            if(dist < maxD && dist > 0) {
+                                let force = Math.pow(1.0 - dist/maxD, 2) * state.magneticForce * 250 * RES;
+                                tx -= (dx/dist)*force/scX; ty -= (dy/dist)*force/scY;
+                            }
+                        }
+                        if(state.textStyle !== 'outline') { tCtx.fillStyle='#f00'; tCtx.fillText(state.text, tx, ty); }
+                        if(state.textStyle !== 'fill') { tCtx.strokeStyle='#0f0'; tCtx.strokeText(state.text, tx, ty); }
                     }
                 }
+                tCtx.restore();
             }
+
+            tCtx.filter = 'none';
 
             mCtx.fillStyle = '#000'; mCtx.fillRect(0,0,TEX_SIZE, TEX_SIZE);
             if(state.renderMode === 'text' || state.renderMode === 'slime') {
                 mCtx.drawImage(textBuffer, 0,0, TEX_SIZE, TEX_SIZE);
+                shaderMaterial.uniforms.u_isLiquid.value = (state.renderMode === 'slime') || state.isLiquid;
             } else {
                 const data = tCtx.getImageData(0,0,BUF_SIZE,BUF_SIZE).data;
-                const step = state.gridSize * RES * 0.5, ratio = TEX_SIZE/BUF_SIZE;
-                const charSet = ASCII_MODES[state.asciiMode];
+                const step = state.gridSize * RES * 0.5, ratio = TEX_SIZE/BUF_SIZE, baseR = step*ratio*0.5;
+                const charSet = ASCII_MODES[state.asciiMode] || "*";
+                shaderMaterial.uniforms.u_isLiquid.value = state.isLiquid;
+
                 for(let y=0; y<BUF_SIZE; y+=step) {
                     for(let x=0; x<BUF_SIZE; x+=step) {
                         const i = (Math.floor(y)*BUF_SIZE + Math.floor(x))*4;
-                        if(data[i]>10 || data[i+1]>10) {
-                            const b = Math.max(data[i], data[i+1])/255;
-                            const size = (step*ratio)*state.shapeScale*b;
-                            mCtx.fillStyle = data[i]>data[i+1] ? '#f00' : '#0f0';
+                        if(data[i]>5 || data[i+1]>5) {
+                            const isOut = data[i+1] > 128 || data[i+1] > data[i];
+                            const b = Math.min(255, (isOut ? data[i+1] : data[i]) * 1.5) / 255;
+                            const size = baseR * state.shapeScale * b;
+                            const dx = x*ratio, dy = y*ratio;
+
                             if(state.renderMode === 'dots') {
-                                mCtx.beginPath(); mCtx.arc(x*ratio, y*ratio, size/2, 0, Math.PI*2); mCtx.fill();
-                            } else if(state.renderMode === 'squares') {
-                                mCtx.fillRect(x*ratio-size/2, y*ratio-size/2, size, size);
-                            } else if(state.renderMode === 'ascii' || state.renderMode === 'algorithmic') {
-                                let txt = state.renderMode === 'ascii' ? charSet[Math.floor(b*(charSet.length-1))] : Math.floor(Math.random()*9).toString();
-                                mCtx.font = `${size*1.5}px monospace`; mCtx.fillText(txt, x*ratio, y*ratio);
+                                const grad = mCtx.createRadialGradient(dx, dy, 0, dx, dy, size);
+                                grad.addColorStop(0, isOut?'rgba(0,255,0,1)':'rgba(255,0,0,1)');
+                                grad.addColorStop(0.5, isOut?'rgba(0,255,0,0.5)':'rgba(255,0,0,0.5)');
+                                grad.addColorStop(1, 'rgba(0,0,0,0)');
+                                mCtx.fillStyle = grad; mCtx.fillRect(dx-size, dy-size, size*2, size*2);
+                            } else {
+                                mCtx.fillStyle = isOut?'#0f0':'#f00';
+                                if(state.renderMode === 'squares') {
+                                    mCtx.fillRect(dx-size/2, dy-size/2, size, size);
+                                } else if(state.renderMode === 'ascii') {
+                                    mCtx.font = `${size*1.8}px monospace`; 
+                                    mCtx.textAlign='center'; mCtx.textBaseline='middle';
+                                    mCtx.fillText(charSet[Math.floor(b*(charSet.length-1))], dx, dy);
+                                } else if(state.renderMode === 'algorithmic') {
+                                    let v = Math.abs(Math.sin(dx*12.98 + dy*78.23)*43758.54);
+                                    let num = Math.floor(v*1000).toString().substring(0, Math.floor(v%3)+1);
+                                    if(state.isLiquid) {
+                                        const grad = mCtx.createRadialGradient(dx, dy, 0, dx, dy, size*1.2);
+                                        grad.addColorStop(0, isOut?'rgba(0,255,0,1)':'rgba(255,0,0,1)');
+                                        grad.addColorStop(0.5, isOut?'rgba(0,255,0,0.8)':'rgba(255,0,0,0.8)');
+                                        grad.addColorStop(1, 'rgba(0,0,0,0)');
+                                        mCtx.fillStyle = grad; mCtx.fillRect(dx-size*1.2, dy-size*1.2, size*2.4, size*2.4);
+
+                                        mCtx.globalCompositeOperation = 'destination-out';
+                                        mCtx.fillStyle = '#fff'; mCtx.font = `${Math.max(10, size*1.2)}px monospace`;
+                                        mCtx.textAlign='left'; mCtx.textBaseline='top'; 
+                                        mCtx.fillText(num, dx, dy);
+                                        mCtx.globalCompositeOperation = 'source-over'; 
+                                    } else {
+                                        mCtx.font = `${size*1.2}px monospace`; 
+                                        mCtx.textAlign='left'; mCtx.textBaseline='top';
+                                        mCtx.fillText(num, dx, dy);
+                                    }
+                                }
                             }
                         }
                     }
@@ -490,42 +963,114 @@
 
         function animate() {
             requestAnimationFrame(animate);
-            updateCanvas();
-            controls.update();
-            renderer.setRenderTarget(rtMain); renderer.clear(); renderer.render(scene, camera);
+            
+            // KORREKTUR: Die 3D XYZ Distorsionen anwenden!
+            currentMesh.scale.set(state.scaleX, state.scaleY, state.scaleZ);
+            
+            // KORREKTUR: Auto-Rotate anwenden!
+            if (state.autorotate) {
+                currentMesh.rotation.x += 0.002;
+                currentMesh.rotation.y += 0.004;
+                currentMesh.rotation.z += 0.001;
+            }
+            
+            controls.update(); 
+            updateMagnet();    
+            updateCanvas();    
+            
+            renderer.setRenderTarget(rtMain); 
+            renderer.clear(); 
+            renderer.render(scene, camera);
+            
             ppMaterial.uniforms.tDiffuse.value = rtMain.texture;
             ppMaterial.uniforms.tAccum.value = readAccum.texture;
-            ppMaterial.uniforms.u_sx.value = state.speedX; ppMaterial.uniforms.u_sy.value = state.speedY;
-            renderer.setRenderTarget(writeAccum); renderer.render(ppScene, ppCamera);
-            renderer.setRenderTarget(null); renderer.render(ppScene, ppCamera);
+            ppMaterial.uniforms.u_speedX.value = state.speedX; 
+            ppMaterial.uniforms.u_speedY.value = state.speedY;
+            
+            renderer.setRenderTarget(writeAccum); 
+            renderer.render(ppScene, ppCamera);
+            
+            renderer.setRenderTarget(null); 
+            if (!state.feedbackGlitch) renderer.clear(); 
+            renderer.render(ppScene, ppCamera);
+            
             let tmp = readAccum; readAccum = writeAccum; writeAccum = tmp;
         }
 
-        // --- LISTENERS ---
-        const ids = ['geometry','text','font','text-layout','mapping-style','base-radius','radial-loops','letter-spacing','planar-spread','text-style','text-scale','fill-mode','color1','opacity1','outline-color1','outline-thickness','bg-color','bg-alpha','render-mode','ascii-mode','speed-x','speed-y','angle','wave','motion-blur','trail','chroma','solarisation','magnet','seamless'];
-        ids.forEach(id => {
-            const el = document.getElementById('ctrl-'+id);
-            if(!el) return;
+        // --- MASTER EVENT LISTENER ---
+        document.querySelectorAll('input, select').forEach(el => {
+            if(el.id === 'ctrl-font-upload' || el.type === 'color') return;
             el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', (e) => {
                 const val = el.type === 'checkbox' ? e.target.checked : e.target.value;
+                const id = el.id.replace('ctrl-', '');
                 const key = id.replace(/-([a-z])/g, g => g[1].toUpperCase());
                 state[key] = val;
-                if(id==='geometry') {
+
+                // UI Visibility Check
+                if (['text-style', 'fill-mode', 'outline-mode', 'bg-mode', 'geometry'].includes(id)) {
+                    updateUIVisibility();
+                }
+
+                if (id === 'geometry') {
                     currentMesh.geometry = geometries[val];
-                    if(val==='tunnel') { camera.position.set(0,0,24); controls.target.set(0,0,-25); }
-                    else { camera.position.set(0,0,5); controls.target.set(0,0,0); }
+                    if (val === 'tunnel') { camera.position.set(0, 0, 24); controls.target.set(0, 0, -25); currentMesh.rotation.set(0,0,0); }
+                    else if (val === '2d-screen') { camera.position.set(0, 0, 5); controls.target.set(0, 0, 0); currentMesh.rotation.set(0,0,0); }
+                    else { camera.position.set(0, 0, 5); controls.target.set(0, 0, 0); }
                 }
-                if(shaderMaterial.uniforms['u_'+key]) {
-                    if(val.toString().startsWith('#')) shaderMaterial.uniforms['u_'+key].value.set(val);
-                    else shaderMaterial.uniforms['u_'+key].value = parseFloat(val);
+                
+                if (id === 'fill-mode') shaderMaterial.uniforms.u_isGradient.value = (val === 'gradient');
+                if (id === 'outline-mode') shaderMaterial.uniforms.u_isOutlineGradient.value = (val === 'gradient');
+                if (id === 'bg-mode') shaderMaterial.uniforms.u_bgMode.value = parseFloat(val);
+                if (id === 'mapping-style') shaderMaterial.uniforms.u_mappingStyle.value = parseFloat(val);
+                if (id === 'angle') shaderMaterial.uniforms.u_angle.value = parseFloat(val) * (Math.PI / 180);
+
+                if (shaderMaterial.uniforms['u_'+key] && !['angle', 'mapping-style', 'bg-mode'].includes(id)) {
+                    shaderMaterial.uniforms['u_'+key].value = typeof val === 'boolean' ? val : parseFloat(val);
                 }
-                if(ppMaterial.uniforms['u_'+key]) ppMaterial.uniforms['u_'+key].value = parseFloat(val);
-                if(id==='mapping-style') shaderMaterial.uniforms.u_mappingStyle.value = parseFloat(val);
+                if (ppMaterial.uniforms['u_'+key]) ppMaterial.uniforms['u_'+key].value = parseFloat(val);
             });
         });
 
+        // Color Listeners with GIANT Asterisk Display Update
+        document.querySelectorAll('input[type="color"]').forEach(el => {
+            const disp = document.getElementById('disp-' + el.id.replace('ctrl-', ''));
+            if(disp) disp.style.color = el.value;
+            
+            el.addEventListener('input', (e) => {
+                if(disp) disp.style.color = e.target.value;
+                const key = el.id.replace('ctrl-', '').replace(/-([a-z])/g, g => g[1].toUpperCase());
+                if (shaderMaterial.uniforms['u_'+key]) shaderMaterial.uniforms['u_'+key].value.set(e.target.value);
+            });
+        });
+
+        document.getElementById('ctrl-font-upload').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const fontName = 'CustomFont_' + Date.now();
+                const customFont = new FontFace(fontName, event.target.result);
+                customFont.load().then((loadedFont) => {
+                    document.fonts.add(loadedFont);
+                    state.font = fontName;
+                    const select = document.getElementById('ctrl-font');
+                    const option = document.createElement('option');
+                    option.value = fontName; option.text = file.name; option.selected = true;
+                    select.appendChild(option);
+                });
+            };
+            reader.readAsArrayBuffer(file);
+        });
+
         window.addEventListener('keydown', e => { if(e.key.toLowerCase()==='h') document.querySelectorAll('.ui-panel, .main-title, #recording-hint').forEach(el => el.style.opacity = el.style.opacity==='0'?'1':'0'); });
-        window.addEventListener('resize', () => { camera.aspect = window.innerWidth/window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+        window.addEventListener('resize', () => { 
+            camera.aspect = window.innerWidth/window.innerHeight; camera.updateProjectionMatrix(); 
+            renderer.setSize(window.innerWidth, window.innerHeight); 
+            rtMain.setSize(window.innerWidth*dpr, window.innerHeight*dpr);
+            rtAccum1.setSize(window.innerWidth*dpr, window.innerHeight*dpr);
+            rtAccum2.setSize(window.innerWidth*dpr, window.innerHeight*dpr);
+            shaderMaterial.uniforms.u_resolution.value.set(window.innerWidth*dpr, window.innerHeight*dpr);
+        });
         
         document.fonts.ready.then(animate);
 
